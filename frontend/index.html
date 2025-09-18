@@ -59,7 +59,10 @@
       history.push({ role: "user", metadata: null, content: message, options: null });
 
       const result = await client.predict("/respond", { message, history });
-      const reply = result.data[1];
+      console.log("Backend result:", result); // <-- Add this line
+
+      // Check what result.data contains
+      const reply = result.data[1] ?? "No response from assistant.";
 
       addMessage("assistant", reply);
       history = result.data[0];
