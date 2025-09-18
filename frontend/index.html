@@ -23,6 +23,8 @@
     <div id="chatbox"></div>
     <input type="text" id="message" placeholder="Type a message">
     <button id="send">Send</button>
+    <button id="clear-cache">Clear Cache</button>
+    <button id="view-cache">View Cache</button>
   </div>
 
   <script type="module">
@@ -32,11 +34,41 @@
     let history = [];
     let uid = localStorage.getItem("uid");
 
+    // Utility API functions with logs
+    async function setUserId(uid) {
+      const result = await client.predict("/set_user_id", { uid });
+      console.log("/set_user_id result:", result.data);
+      return result.data;
+    }
+
+    async function sendMessage(message, history) {
+      const result = await client.predict("/respond", { message, history });
+      console.log("/respond result:", result.data);
+      return result.data;
+    }
+
+    async function sendMessage1(message, history) {
+      const result = await client.predict("/respond_1", { message, history });
+      console.log("/respond_1 result:", result.data);
+      return result.data;
+    }
+
+    async function clearCache(history) {
+      const result = await client.predict("/clear_cache_ui", { history });
+      console.log("/clear_cache_ui result:", result.data);
+      return result.data;
+    }
+
+    async function viewCache() {
+      const result = await client.predict("/view_cache_ui", {});
+      console.log("/view_cache_ui result:", result.data);
+      return result.data;
+    }
+
     async function init() {
       client = await Client.connect("PraneshJs/Redis-AzureAI");
       if (uid) {
-        // Send the stored username to the backend
-        await client.predict("/set_user_id", { uid });
+        await setUserId(uid);
         document.getElementById("username-section").style.display = "none";
         document.getElementById("chat-section").style.display = "block";
       }
@@ -47,7 +79,7 @@
       if (!input) return;
       uid = input;
       localStorage.setItem("uid", uid);
-      await client.predict("/set_user_id", { uid });
+      await setUserId(uid);
       document.getElementById("username-section").style.display = "none";
       document.getElementById("chat-section").style.display = "block";
     });
@@ -60,16 +92,27 @@
       addMessage("user", message);
       history.push({ role: "user", metadata: null, content: message, options: null });
 
-      const result = await client.predict("/respond", { message, history });
-      console.log("Backend result:", result);
+      const data = await sendMessage(message, history);
 
-      // Get the last assistant message from the returned history
-      const newHistory = result.data[0];
+      // data[0] is the full history, data[1] is an (empty) string
+      const newHistory = data[0];
       const lastAssistantMsg = [...newHistory].reverse().find(msg => msg.role === "assistant");
       const reply = lastAssistantMsg ? lastAssistantMsg.content : "No response from assistant.";
 
       addMessage("assistant", reply);
       history = newHistory;
+    });
+
+    document.getElementById("clear-cache").addEventListener("click", async () => {
+      await clearCache(history);
+      history = [];
+      document.getElementById("chatbox").innerHTML = "";
+      addMessage("assistant", "Cache cleared.");
+    });
+
+    document.getElementById("view-cache").addEventListener("click", async () => {
+      const cache = await viewCache();
+      addMessage("assistant", "Cache: " + cache);
     });
 
     function addMessage(role, text) {
