@@ -154,4 +154,4 @@ with gr.Blocks(title="Azure OpenAI + Redis Cloud Chat") as demo:
     view.click(view_cache_ui, user_id_state, cache_output)
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=7860, debug=True, pwa=True)
+    demo.launch(debug=True)
