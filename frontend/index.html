@@ -22,4 +22,50 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/android-icon-192x192.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-1
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="msapplication-TileColor" content="#0f2027">
+  <meta name="msapplication-TileImage" content="icons/ms-icon-144x144.png">
+  <meta name="theme-color" content="#0f2027">
+  <!-- Marked CDN for Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>Redis-AzureAI Chat</h2>
+      <div class="status-indicator"></div>
+    </div>
+    
+    <div class="content">
+      <div id="username-section">
+        <div class="input-group">
+          <label for="username">Choose your username to get started</label>
+          <input type="text" id="username" placeholder="Enter your username">
+        </div>
+        <div class="button-group">
+          <button id="set-username" class="btn-primary">Start Chatting</button>
+          <button id="remove-username" class="btn-secondary">Clear Saved User</button>
+        </div>
+      </div>
+
+      <div id="chat-section">
+        <div class="welcome-message">
+          Welcome! Start a conversation with the AI assistant below.
+        </div>
+        <div id="chatbox"></div>
+        <div class="chat-input-container">
+          <input type="text" id="message" placeholder="Type your message here...">
+          <button id="send" class="btn-primary send-btn">Send</button>
+        </div>
+        <div class="utility-buttons">
+          <button id="clear-cache" class="btn-secondary">Clear History</button>
+          <button id="view-cache" class="btn-secondary">View Cache</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
