@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redis-AzureAI Client</title>
+  <script src="https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    #chatbox { border: 1px solid #ccc; padding: 10px; width: 400px; height: 300px; overflow-y: auto; }
+    .msg { margin: 5px 0; }
+    .user { font-weight: bold; color: blue; }
+    .assistant { font-weight: bold; color: green; }
+  </style>
+</head>
+<body>
+  <h2>Redis-AzureAI Chat</h2>
+  <div id="username-section">
+    <input type="text" id="username" placeholder="Enter Username (only once)">
+    <button id="set-username">Set Username</button>
+  </div>
+
+  <div id="chat-section" style="display:none;">
+    <div id="chatbox"></div>
+    <input type="text" id="message" placeholder="Type a message">
+    <button id="send">Send</button>
+  </div>
+
+  <script>
+    let client;
+    let history = [];
+    let uid = localStorage.getItem("uid");
+
+    async function init() {
+      client = await window.gradio.Client.connect("PraneshJs/Redis-AzureAI");
+      if (uid) {
+        document.getElementById("username-section").style.display = "none";
+        document.getElementById("chat-section").style.display = "block";
+      }
+    }
+
+    document.getElementById("set-username").addEventListener("click", async () => {
+      const input = document.getElementById("username").value.trim();
+      if (!input) return;
+      uid = input;
+      localStorage.setItem("uid", uid);
+      await client.predict("/set_user_id", { uid });
+      document.getElementById("username-section").style.display = "none";
+      document.getElementById("chat-section").style.display = "block";
+    });
+
+    document.getElementById("send").addEventListener("click", async () => {
+      const message = document.getElementById("message").value.trim();
+      if (!message) return;
+      document.getElementById("message").value = "";
+
+      addMessage("user", message);
+      history.push({ role: "user", metadata: null, content: message, options: null });
+
+      const result = await client.predict("/respond", { message, history });
+      const reply = result.data[1];
+
+      addMessage("assistant", reply);
+      history = result.data[0];
+    });
+
+    function addMessage(role, text) {
+      const chatbox = document.getElementById("chatbox");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = role + ": " + text;
+      chatbox.appendChild(div);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    init();
+  </script>
+</body>
+</html>
