@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Redis-AzureAI Client</title>
-  <script src="https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js"></script>
   <style>
     body { font-family: Arial, sans-serif; margin: 20px; }
     #chatbox { border: 1px solid #ccc; padding: 10px; width: 400px; height: 300px; overflow-y: auto; }
@@ -26,13 +25,15 @@
     <button id="send">Send</button>
   </div>
 
-  <script>
+  <script type="module">
+    import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+
     let client;
     let history = [];
     let uid = localStorage.getItem("uid");
 
     async function init() {
-      client = await window.gradio.Client.connect("PraneshJs/Redis-AzureAI");
+      client = await Client.connect("PraneshJs/Redis-AzureAI");
       if (uid) {
         document.getElementById("username-section").style.display = "none";
         document.getElementById("chat-section").style.display = "block";
