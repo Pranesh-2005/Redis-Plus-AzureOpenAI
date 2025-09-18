@@ -35,6 +35,8 @@
     async function init() {
       client = await Client.connect("PraneshJs/Redis-AzureAI");
       if (uid) {
+        // Send the stored username to the backend
+        await client.predict("/set_user_id", { uid });
         document.getElementById("username-section").style.display = "none";
         document.getElementById("chat-section").style.display = "block";
       }
@@ -59,13 +61,15 @@
       history.push({ role: "user", metadata: null, content: message, options: null });
 
       const result = await client.predict("/respond", { message, history });
-      console.log("Backend result:", result); // <-- Add this line
+      console.log("Backend result:", result);
 
-      // Check what result.data contains
-      const reply = result.data[1] ?? "No response from assistant.";
+      // Get the last assistant message from the returned history
+      const newHistory = result.data[0];
+      const lastAssistantMsg = [...newHistory].reverse().find(msg => msg.role === "assistant");
+      const reply = lastAssistantMsg ? lastAssistantMsg.content : "No response from assistant.";
 
       addMessage("assistant", reply);
-      history = result.data[0];
+      history = newHistory;
     });
 
     function addMessage(role, text) {
